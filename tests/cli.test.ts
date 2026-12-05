@@ -9,9 +9,11 @@ for (const [fixture, expectedExit] of [["clean", 0], ["malicious", 1]] as const)
     const process = Bun.spawn([Bun.which("bun")!, cli, file, "--format", "sarif"], {
       stdout: "pipe",
     });
-    const { runs } = await new Response(process.stdout).json();
+    const { runs } = await new Response(process.stdout).json() as {
+      runs: Array<{ results: unknown[] }>;
+    };
     expect(await process.exited).toBe(expectedExit);
     expect(runs).toHaveLength(1);
-    expect(runs[0].results.length > 0).toBe(expectedExit === 1);
+    expect(runs[0]!.results.length > 0).toBe(expectedExit === 1);
   });
 }
