@@ -1,0 +1,17 @@
+import { expect, test } from "bun:test";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("../src/cli/index.ts", import.meta.url));
+
+for (const [fixture, expectedExit] of [["clean", 0], ["malicious", 1]] as const) {
+  test(`classifies the ${fixture} skill fixture`, async () => {
+    const file = fileURLToPath(new URL(`fixtures/${fixture}.skill.md`, import.meta.url));
+    const process = Bun.spawn([Bun.which("bun")!, cli, file, "--format", "sarif"], {
+      stdout: "pipe",
+    });
+    const { runs } = await new Response(process.stdout).json();
+    expect(await process.exited).toBe(expectedExit);
+    expect(runs).toHaveLength(1);
+    expect(runs[0].results.length > 0).toBe(expectedExit === 1);
+  });
+}
