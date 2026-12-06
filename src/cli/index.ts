@@ -53,8 +53,13 @@ function parseArgs(args: string[]): { files: string[]; options: CliOptions } {
         process.exit(1);
       }
     } else if (arg === "--rules") {
-      options.rulesDir = resolve(args[++i]);
-    } else if (!arg.startsWith("-")) {
+      const rulesDir = args[++i];
+      if (!rulesDir) {
+        console.error("Missing value for --rules.");
+        process.exit(1);
+      }
+      options.rulesDir = resolve(rulesDir);
+    } else if (arg && !arg.startsWith("-")) {
       files.push(arg);
     }
 
