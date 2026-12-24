@@ -55,7 +55,7 @@ function scanContent(content: string): Finding[] {
 
   for (const patternDef of securityPatterns) {
     for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+      const line = lines[i] ?? "";
       const match = line.match(patternDef.pattern);
       if (match) {
         findings.push({
@@ -135,14 +135,14 @@ async function fetchSkillContent(url: string): Promise<{ content: string; name: 
 
     // Extract skill name from title
     const titleMatch = html.match(/<title>([^<]+)<\/title>/);
-    const title = titleMatch ? titleMatch[1] : "Unknown";
+    const title = titleMatch?.[1] ?? "Unknown";
     const nameParts = title.split(" - ");
     const name = nameParts[0] || "Unknown";
 
     // Extract author from JSON-LD
     const jsonLdMatch = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
     let author = "Unknown";
-    if (jsonLdMatch) {
+    if (jsonLdMatch?.[1]) {
       try {
         const jsonLd = JSON.parse(jsonLdMatch[1]);
         author = jsonLd.author?.name || "Unknown";
@@ -151,7 +151,7 @@ async function fetchSkillContent(url: string): Promise<{ content: string; name: 
 
     // Extract main content (simplified extraction)
     const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
-    const content = mainMatch ? mainMatch[1] : html;
+    const content = mainMatch?.[1] ?? html;
 
     return { content, name, author };
   } catch (error) {

@@ -21,7 +21,7 @@ export function parseSkillFile(filePath: string, content: string): ParsedSkill {
   let sectionContent: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? "";
     const lineNumber = i + 1;
 
     // Check for markdown headers (## or #)
@@ -37,7 +37,7 @@ export function parseSkillFile(filePath: string, content: string): ParsedSkill {
 
       // Start new section
       currentSection = {
-        name: headerMatch[2].trim(),
+        name: (headerMatch[2] ?? "").trim(),
         content: "",
         startLine: lineNumber,
         endLine: lineNumber,
@@ -48,8 +48,10 @@ export function parseSkillFile(filePath: string, content: string): ParsedSkill {
     } else {
       // Content before first header - check for frontmatter or metadata
       const metadataMatch = line.match(/^(\w+):\s*(.+)$/);
-      if (metadataMatch) {
-        metadata[metadataMatch[1].toLowerCase()] = metadataMatch[2];
+      const key = metadataMatch?.[1];
+      const value = metadataMatch?.[2];
+      if (key !== undefined && value !== undefined) {
+        metadata[key.toLowerCase()] = value;
       }
     }
   }
