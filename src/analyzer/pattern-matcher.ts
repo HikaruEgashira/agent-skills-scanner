@@ -38,7 +38,7 @@ export function matchPattern(
     const regex = new RegExp(regexPattern, flags.includes("g") ? flags : flags + "g");
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-      const line = lines[lineIndex];
+      const line = lines[lineIndex] ?? "";
       let match: RegExpExecArray | null;
 
       // Reset regex lastIndex for each line

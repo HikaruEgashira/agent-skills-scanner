@@ -56,8 +56,7 @@ export function formatConsoleReport(findings: Finding[]): string {
   // Group by severity
   const bySeverity = findings.reduce(
     (acc, f) => {
-      acc[f.severity] = acc[f.severity] || [];
-      acc[f.severity].push(f);
+      (acc[f.severity] ??= []).push(f);
       return acc;
     },
     {} as Record<string, Finding[]>

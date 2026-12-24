@@ -39,7 +39,7 @@ function parseArgs(args: string[]): { files: string[]; options: CliOptions } {
 
   let i = 0;
   while (i < args.length) {
-    const arg = args[i];
+    const arg = args[i] ?? "";
 
     if (arg === "--help" || arg === "-h") {
       printUsage();
@@ -53,7 +53,12 @@ function parseArgs(args: string[]): { files: string[]; options: CliOptions } {
         process.exit(1);
       }
     } else if (arg === "--rules") {
-      options.rulesDir = resolve(args[++i]);
+      const rulesDir = args[++i];
+      if (!rulesDir) {
+        console.error("Error: --rules requires a directory");
+        process.exit(1);
+      }
+      options.rulesDir = resolve(rulesDir);
     } else if (!arg.startsWith("-")) {
       files.push(arg);
     }
